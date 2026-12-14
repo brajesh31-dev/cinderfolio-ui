@@ -5,5 +5,7 @@ Original procedural ink-and-ember Web Components. No framework or assets require
 - [Lantern](lantern/): native range (0–100), stepped glow and sway
 - [Shutter](shutter/): native toggle button, split paper aperture
 - [Storyboard](storyboard/): native select, four keyed scenes
+- [Registration Table](registration/): native range (−16 to +16), overprinted cel and pinned alignment
+- [Matte Wipe](matte-wipe/): native range (0–100), warm and cool exposures joined by an optical wipe
 - [API](docs/API.md): installation, DOM events, and methods
 - [Release gates](PHASES.md): quality and publication checklist
