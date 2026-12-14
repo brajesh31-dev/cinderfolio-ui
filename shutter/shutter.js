@@ -1,94 +1,131 @@
-const mode="shutter";
+const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
+const smooth=x=>{const q=clamp(x);return q*q*(3-2*q)};
+const spring=x=>smooth(x)+.043*Math.sin(Math.PI*clamp((x-.69)/.31));
+const aperture="M 122 49 H 597 L 634 85 V 273 L 596 309 H 123 L 86 273 V 85 Z";
 
-const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
-const colors=['#ffc88b','#ef886b','#78d2d2','#e0b6ee'];
-const title={lantern:"Lantern Exposure",shutter:"Ink Shutter",storyboard:"Cel Sequencer"}[mode];
-const hint={lantern:"Set the exposure to light the lantern from within.",shutter:"Open the paper shutters to reveal the mountain pass.",storyboard:"Choose a cel: the scene changes in stepped frames."}[mode];
-const field={lantern:'<input type="range" min="0" max="100" value="62" aria-label="Lantern exposure">',shutter:'<button type="button" aria-pressed="false">Open shutters</button>',storyboard:'<select aria-label="Storyboard cel"><option>01 Dawn</option><option>02 Dusk</option><option>03 Rain</option><option>04 Dream</option></select>'}[mode];
 class CinderControl extends HTMLElement {
  constructor(){
-  super(); this.attachShadow({mode:"open"}); this.shadowRoot.innerHTML=`<style>
-  :host{display:block;color:#fff2de;font:500 1rem/1.45 system-ui,sans-serif}
-  article{overflow:hidden;background:#27191a;border:1px solid #865b49;border-radius:13px}
-  canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#22171c}
-  .details{padding:1rem 1.15rem;background:linear-gradient(135deg,#38211f,#21181a)}
-  h2{font:600 1.42rem/1.1 Georgia,serif;margin:0}p{color:#f0c7aa;margin:.45rem 0 .85rem;font-size:.91rem}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-  button,select{border:1px solid #d68666;border-radius:6px;background:#281719;color:#ffdab5;padding:.55rem .7rem;font:inherit}
-  input{accent-color:#ff9d72;min-height:44px;max-width:100%}button,select{min-height:44px}
-  :is(input,button,select):focus-visible{outline:3px solid #ffcc8c;outline-offset:4px}
-  output{color:#ffdbab;font-variant-numeric:tabular-nums;font-size:.83rem;letter-spacing:.07em}
-  </style><article><canvas width="720" height="360" aria-hidden="true"></canvas><div class="details"><h2>${title}</h2><p>${hint}</p><div class="bar">${field}<output aria-hidden="true"></output></div></div></article>`;
-  this.canvas=this.shadowRoot.querySelector("canvas"); this.ctx=this.canvas.getContext("2d"); this.control=this.shadowRoot.querySelector("input,button,select"); this.out=this.shadowRoot.querySelector("output");
-  this._value=mode==="lantern"?62:0; this.frame=this.target=this._value; this.raf=0; this.media=matchMedia("(prefers-reduced-motion: reduce)");
-  this.onMedia=()=>{cancelAnimationFrame(this.raf);this.raf=0;this.frame=this.target;this.draw(1)};
-  this.control.addEventListener(mode==="shutter"?"click":mode==="lantern"?"input":"change",()=>{
-   this.setValue(mode==="shutter"?1-this.value:mode==="lantern"?+this.control.value:this.control.selectedIndex,true);
-  });
+  super();
+  this.attachShadow({mode:"open"}).innerHTML=`<style>
+   :host{display:block;color:#f7e4cb;font:500 1rem/1.45 system-ui,sans-serif}
+   article{overflow:hidden;background:#181923;border:1px solid #63545f;border-radius:13px}
+   canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#1f1924}
+   .details{padding:1rem 1.15rem;background:linear-gradient(133deg,#282130,#191a25)}
+   h2{font:600 1.42rem/1.1 Georgia,serif;margin:0}p{color:#d5c2c3;margin:.45rem 0 .85rem;font-size:.91rem}
+   .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+   button{min-height:44px;border:1px solid #a47c74;border-radius:6px;background:#382630;color:#ffdebb;padding:.55rem .7rem;font:inherit}
+   button:focus-visible{outline:3px solid #ffcc8c;outline-offset:4px}
+   output{color:#efd3a7;font-variant-numeric:tabular-nums;font-size:.83rem;letter-spacing:.07em}
+  </style><article><canvas width="720" height="360" aria-hidden="true"></canvas><div class="details"><h2>Ink Shutter</h2><p>Slide the lacquer leaves apart to reveal the projection.</p><div class="bar"><button type="button" aria-pressed="false">Open shutters</button><output aria-hidden="true"></output></div></div></article>`;
+  this.canvas=this.shadowRoot.querySelector("canvas");
+  this.ctx=this.canvas.getContext("2d");
+  this.control=this.shadowRoot.querySelector("button");
+  this.out=this.shadowRoot.querySelector("output");
+  this._value=this.frame=this.latch=this.raf=0;
+  this.media=matchMedia("(prefers-reduced-motion: reduce)");
+  this.onMedia=()=>this.rest();
+  this.control.addEventListener("click",()=>this.setValue(1-this.value,true));
  }
- connectedCallback(){this.frame=this.target=this.value;this.media.addEventListener("change",this.onMedia);this.sync();this.draw(1)}
- disconnectedCallback(){this.frame=this.target=this.value;this.media.removeEventListener("change",this.onMedia);cancelAnimationFrame(this.raf);this.raf=0}
+ connectedCallback(){this.media.addEventListener("change",this.onMedia);this.sync();this.rest()}
+ disconnectedCallback(){this.media.removeEventListener("change",this.onMedia);cancelAnimationFrame(this.raf);this.raf=0}
  get value(){return this._value} set value(v){this.setValue(v)}
  setValue(v,emit=false){
   if(!Number.isFinite(Number(v)))return;
-  const max={lantern:100,shutter:1,storyboard:3}[mode]; const next=clamp(Math.round(+v),0,max), previous=this._value; this._value=next;
-  if(!this.control||!this.isConnected)return;
-  this.sync(); this.target=next;
-  if(this.media.matches||previous===undefined){this.onMedia()}
-  else if(previous!==next){
-   cancelAnimationFrame(this.raf);
-   const start=performance.now(), from=this.frame, dur=mode==="shutter"?630:mode==="storyboard"?440:300;
-   const tick=(now)=>{const p=clamp((now-start)/dur,0,1), q=Math.floor(p*8)/8;this.frame=from+(next-from)*(1-(1-q)**3);this.draw(q);this.raf=p<1?requestAnimationFrame(tick):0};
-   this.raf=requestAnimationFrame(tick);
+  const next=clamp(Math.round(+v)),prev=this._value;
+  this._value=next;
+  if(!this.isConnected)return;
+  this.sync();
+  if(next!==prev){
+   if(this.media.matches)this.rest();
+   else{
+    cancelAnimationFrame(this.raf);
+    const from=this.frame,pin=this.latch,start=performance.now(),duration=next?650:560;
+    const tick=now=>{
+     const p=clamp((now-start)/duration);
+     const travel=next?spring((p-.18)/.66):smooth((p-.06)/.72);
+     this.frame=from+(next-from)*travel;
+     this.latch=next?pin+(1-pin)*smooth(p/.2):(pin+(1-pin)*smooth(p/.1))*(1-smooth((p-.77)/.23));
+     if(p>=1){this.rest();return}
+     this.draw(p);this.raf=requestAnimationFrame(tick);
+    };
+    this.raf=requestAnimationFrame(tick);
+   }
   }
-  if(emit&&previous!==next)this.dispatchEvent(new CustomEvent("cinder-change",{detail:{value:next},bubbles:true,composed:true}));
+  if(emit&&prev!==next)this.dispatchEvent(new CustomEvent("cinder-change",{detail:{value:next},bubbles:true,composed:true}));
  }
  sync(){
-  if(mode==="lantern"){this.control.value=this.value;this.out.value=this.value+"%"}
-  if(mode==="shutter"){this.control.setAttribute("aria-pressed",String(!!this.value));this.control.textContent=this.value?"Close shutters":"Open shutters";this.out.value=this.value?"OPEN":"CLOSED"}
-  if(mode==="storyboard"){this.control.selectedIndex=this.value;this.out.value="CEL "+String(this.value+1).padStart(2,"0")}
+  this.control.setAttribute("aria-pressed",String(!!this.value));
+  this.control.textContent=this.value?"Close shutters":"Open shutters";
+  this.out.value=this.value?"OPEN":"CLOSED";
  }
+ rest(){cancelAnimationFrame(this.raf);this.raf=0;this.frame=this.latch=this.value;this.draw(1)}
  draw(progress){
-   const c=this.ctx;if(!c)return;
-   const W=720,H=360,v=this.frame,idx=mode==="storyboard"?Math.round(v):1,tone=colors[idx],power=mode==="lantern"?v/100:.89;
-   function rnd(i){return ((Math.sin(i*98.72+33.4)*48271)%1+1)%1}
-   function polygon(points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke()}}
-   function circle(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill()}
-   let sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#211521");sky.addColorStop(.53,["#9b4939","#773945","#416074","#59416d"][idx]);sky.addColorStop(1,"#d47753");c.fillStyle=sky;c.fillRect(0,0,W,H);
-   const x=idx===2?483:525,y=83;
-   let halo=c.createRadialGradient(x,y,8,x,y,127);halo.addColorStop(0,tone+"75");halo.addColorStop(1,tone+"00");circle(x,y,127,halo);circle(x,y,41,tone);circle(x-13,y-6,7,tone+"33");
-   for(let i=0;i<64;i++){const u=rnd(i+678)*W,j=rnd(i+501)*210;circle(u,j, i%8===0?1.6:.54,i%4===0?tone+"cf":"#fff4d96b")}
-   for(let l=0;l<4;l++){const line=[];for(let j=0;j<16;j++){let px=j*48;line.push([px,151+l*36+Math.sin(j*.73+l)*16+(rnd(j+l*67)-.5)*68]);}polygon([...line,[W,H],[0,H]],["#703e4b","#543247","#3c2a39","#29232e"][l],l===0?"#9a5960":null);}
-   // Parallel aperture highlights cut through the painted haze.
-   for(let i=0;i<17;i++){const q=rnd(i+65);c.fillStyle=i%3===0?tone+"2c":"#edaa8f18";c.fillRect(rnd(i*7+15)*W,125+i*8,18+q*125,i%4===0?2:1)}
-   for(let j=0;j<39;j++){const u=rnd(j+571)*W, base=322+rnd(j+91)*40,h=22+rnd(j+32)*95;polygon([[u-2,base],[u+1,base-h],[u+6,base]],"#231c26");for(let k=0;k<5;k++){const yy=base-h+k*h/7;polygon([[u+1,yy],[u-9-k*2,yy+11+k*2],[u+9+k*2,yy+13+k*2]],"#231c26")}}
-   if(mode==="lantern"){
-    c.save(); c.translate(352,130);c.rotate(progress<1?Math.sin(progress*11)*.055*(1-progress):0);
-    const g=c.createRadialGradient(0,72,17,0,72,150);g.addColorStop(0,"rgba(255,156,84,"+power*.58+")");g.addColorStop(1,"rgba(255,92,60,0)");circle(0,72,150,g);
-    c.fillStyle="#271c24";c.fillRect(-2,-139,4,145);
-    const paper=c.createLinearGradient(-57,0,64,83);paper.addColorStop(0,"#974a42");paper.addColorStop(.43,power>.4?"#ffd086":"#a86455");paper.addColorStop(1,"#8c3434");
-    c.beginPath();c.ellipse(0,73,60,71,0,0,Math.PI*2);c.fillStyle=paper;c.fill();c.strokeStyle="#ffd1a0";c.lineWidth=2;c.stroke();
-    for(let i=-3;i<=3;i++){c.beginPath();c.ellipse(0,73,Math.max(3,Math.abs(i)*18),71,0,0,Math.PI*2);c.strokeStyle="#8c393c77";c.lineWidth=1;c.stroke()}
-    c.fillStyle="#3e2729";c.fillRect(-37,0,74,10);c.fillRect(-34,136,68,9);c.fillRect(-2,145,4,48);for(let i=0;i<7;i++){c.fillStyle="#ef9c68";c.fillRect(-8+i*2,180+i%3,1,15)}c.restore();
+  const c=this.ctx;if(!c)return;
+  const paint=(d,fill,stroke,w=1)=>{
+   const p=new Path2D(d);
+   if(fill){c.fillStyle=fill;c.fill(p)}
+   if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(p)}
+  };
+  const lin=(x,y,u,v,stops)=>{const g=c.createLinearGradient(x,y,u,v);stops.forEach(([t,s])=>g.addColorStop(t,s));return g};
+  const rad=(x,y,r,stops)=>{const g=c.createRadialGradient(x,y,0,x,y,r);stops.forEach(([t,s])=>g.addColorStop(t,s));return g};
+  const dot=(x,y,r,fill)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill()};
+  const v=this.frame,light=smooth((v-.02)/.84);
+  c.fillStyle=lin(0,0,720,360,[[0,"#282332"],[.49,"#3b2735"],[1,"#121723"]]);c.fillRect(0,0,720,360);
+  paint("M 89 28 H 631 L 658 62 V 301 L 629 334 H 90 L 62 301 V 62 Z","#191920","#645163",2);
+  paint(aperture,"#0c1019","#080b13",18);
+  c.save();c.clip(new Path2D(aperture));
+  c.fillStyle=rad(359,178,283,[[0,"#765267"],[.44,"#3b3455"],[1,"#14192c"]]);c.fillRect(80,45,560,270);
+  const orbit=rad(360,175,157,[[0,`rgba(255,220,171,${.42*light})`],[.46,`rgba(244,146,143,${.35*light})`],[1,"#fd927900"]]);
+  dot(360,175,157,orbit);
+  c.globalAlpha=.17+.83*light;
+  dot(360,173,53,lin(322,110,395,230,[[0,"#ffe0a8"],[.64,"#eca897"],[1,"#9f607c"]]));
+  // Engraved crane silhouette: asymmetric wing cuts, long beak and split tail.
+  paint("M 288 196 Q 305 184 331 169 Q 295 140 275 114 Q 315 127 349 151 Q 370 162 375 160 Q 392 163 410 149 Q 421 137 431 141 L 451 143 L 428 149 Q 425 164 409 177 Q 389 197 364 193 Q 342 200 313 218 L 323 201 L 302 207 L 313 195 Z","#241d32","#ecc6aa80",1.2);
+  paint("M 284 118 Q 328 164 363 172 Q 387 177 407 156",null,"#d7a8ab9e");
+  for(let j=0;j<8;j++){
+   const y=227+j*7,x=128+j*4;
+   paint(`M ${x} ${y} Q 358 ${y-10} ${720-x} ${y}`,null,j%2?"#c299be50":"#fac8995e");
+  }
+  c.globalAlpha=1;
+  if(progress<1&&light>0&&this.value){
+   c.globalAlpha=Math.sin(Math.PI*progress)*light*.78;
+   for(let i=0;i<13;i++){
+    const x=245+(i*67)%230,y=128+(i*23)%102-progress*(11+i%7);
+    dot(x,y,i%4===0?1.4:.7,"#ffe8b5");
    }
-   if(mode==="shutter"){
-    const width=343*(1-v);
-    for(const side of [0,1]){
-     c.save();if(side){c.translate(W,0);c.scale(-1,1)};c.beginPath();c.rect(0,0,width,H);c.clip();let panel=c.createLinearGradient(0,0,width+1,0);panel.addColorStop(0,"#39202a");panel.addColorStop(.8,"#813d3c");panel.addColorStop(1,"#e59c65");c.fillStyle=panel;c.fillRect(0,0,width,H);
-     for(let j=0;j<6;j++){c.strokeStyle="#362129";c.lineWidth=5;c.strokeRect(j*60-20,10,61,H-20)}for(let j=1;j<6;j++){c.fillStyle="#40272c";c.fillRect(0,j*57,width,4)} for(let j=0;j<95;j++){c.fillStyle="#ffc49c25";c.fillRect(rnd(j+2)*width,rnd(j+95)*H,2+rnd(j)*11,1)}
-     c.fillStyle="#f9ac77";c.fillRect(Math.max(0,width-5),0,2,H);c.restore();
-    }
+   c.globalAlpha=1;
+  }
+  for(const side of [0,1]){
+   c.save();if(side){c.translate(720,0);c.scale(-1,1)}
+   c.translate(-252*v,0);
+   const edge="M 72 45 H 333 L 359 69 V 285 L 335 316 H 72 Z";
+   paint(edge,lin(82,80,354,288,[[0,"#201c2a"],[.53,"#4f2c3e"],[.8,"#723b46"],[1,"#302230"]]),"#121520",10);
+   paint("M 105 65 H 323 L 342 84 V 272 L 321 296 H 105 Z",
+    lin(102,100,341,266,[[0,"#333045"],[.46,"#60394a"],[1,"#3d2738"]]),"#af746467",2);
+   for(let i=0;i<23;i++){
+    const y=78+i*9;
+    paint(`M 109 ${y} C 184 ${y-17} 233 ${y+13} 335 ${y-4}`,null,i%4===0?"#d0a0923f":"#161b2638",i%4===0?1.25:.7);
    }
-   if(mode==="storyboard"){
-    // Original ink swimmer: a ribbon-tail spirit moving between four keyed poses.
-    const px=116+v*128,py=[229,209,218,190][idx];
-    c.save();c.translate(px,py);c.rotate((-9+v*5)*Math.PI/180);c.beginPath();c.moveTo(-12,0);c.bezierCurveTo(-83,37,-100,-21,-142,5);c.bezierCurveTo(-87,-21,-61,6,-28,-11);c.fillStyle=tone+"ae";c.fill();polygon([[-38,-8],[-4,-27],[23,-22],[38,-6],[23,7],[-7,12]],tone,"#ffeae2");polygon([[-31,-4],[-8,-23],[-10,-41],[3,-26],[8,-42],[15,-23],[33,-12],[15,1]],"#362530");circle(20,-10,2.4,"#fff3dd");c.restore();
-   }
-   for(let i=0;i<2100;i++){const u=rnd(i+471)*W,y=rnd(i+1700)*H;c.fillStyle=i%2?"#140a1426":"#ffcbb51e";c.fillRect(u,y,1+(i%3===0),1)}
-   c.strokeStyle="#f0a67370";c.lineWidth=1;c.strokeRect(11.5,11.5,W-23,H-23);
-   c.font="12px monospace";c.fillStyle="#ffddb3";c.fillText(mode.toUpperCase()+" / CINDERFOLIO",23,H-23);
+   paint("M 129 88 H 310 L 321 101 V 253 L 306 271 H 129 Z",null,"#e0a47b49");
+   paint("M 192 175 L 215 150 L 257 147 L 283 171 L 263 197 L 218 200 Z","#402b3c","#dfaa7c",1);
+   paint("M 205 175 L 221 160 L 253 157 L 267 172 L 250 187 L 221 189 Z",null,"#ca8a76");
+   paint("M 229 173 H 244 M 236 166 V 180",null,"#ecc4a4",1.5);
+   for(const yy of [79,276])dot(338,yy,2,"#e1b489");
+   paint("M 335 57 L 352 73 V 282 L 331 305",null,"#d4a17a98",2.5);
+   c.restore();
+  }
+  c.restore();
+  paint(aperture,null,"#bf8c76a3",2);
+  paint("M 96 62 H 624 M 100 296 H 620",null,"#191823",5);
+  paint("M 108 61 H 612 M 108 297 H 612",null,"#e9b88a69",1);
+  for(const x of [76,644])for(const y of [66,294]){dot(x,y,5,"#110f19");dot(x,y-1,2.7,"#a4776e")}
+  // Release the transport latch before either leaf can move; it seats after close.
+  c.save();c.translate(360,32);c.rotate(-.86*this.latch);
+  paint("M -33 -7 H 34 L 40 -2 V 4 L 34 9 H -33 L -40 3 Z","#1b1b24","#c59577",1.4);
+  paint("M -29 -4 H 27",null,"#ffdeb1",1.7);dot(0,1,4,"#b1836a");c.restore();
+  c.textBaseline="middle";c.font="11px monospace";c.fillStyle="#e6c5ad";c.fillText("CRANE / OPTICAL GATE",94,320);
+  c.textAlign="right";c.fillText(v>=.98?"LUMEN / OPEN":"LUMEN / MASK",626,320);c.textAlign="left";
  }
 }
-if(typeof customElements!=="undefined"&&!customElements.get("cinder-"+mode))customElements.define("cinder-"+mode,CinderControl);
+if(typeof customElements!=="undefined"&&!customElements.get("cinder-shutter"))customElements.define("cinder-shutter",CinderControl);
 export {CinderControl};
-
