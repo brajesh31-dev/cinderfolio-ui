@@ -26,8 +26,8 @@ class CinderControl extends HTMLElement {
    this.setValue(mode==="shutter"?1-this.value:mode==="lantern"?+this.control.value:this.control.selectedIndex,true);
   });
  }
- connectedCallback(){this.media.addEventListener("change",this.onMedia);this.sync();this.draw(1)}
- disconnectedCallback(){this.media.removeEventListener("change",this.onMedia);cancelAnimationFrame(this.raf)}
+ connectedCallback(){this.frame=this.target=this.value;this.media.addEventListener("change",this.onMedia);this.sync();this.draw(1)}
+ disconnectedCallback(){this.frame=this.target=this.value;this.media.removeEventListener("change",this.onMedia);cancelAnimationFrame(this.raf)}
  get value(){return this._value} set value(v){this.setValue(v)}
  setValue(v,emit=false){
   if(!Number.isFinite(Number(v)))return;
