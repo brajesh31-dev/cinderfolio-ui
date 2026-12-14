@@ -1,0 +1,9 @@
+# Cinderfolio UI
+
+Original procedural ink-and-ember Web Components. No framework or assets required.
+
+- [Lantern](lantern/): native range (0–100), stepped glow and sway
+- [Shutter](shutter/): native toggle button, split paper aperture
+- [Storyboard](storyboard/): native select, four keyed scenes
+- [API](docs/API.md): installation, DOM events, and methods
+- [Release gates](PHASES.md): quality and publication checklist
