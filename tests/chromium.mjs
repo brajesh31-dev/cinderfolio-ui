@@ -1,0 +1,65 @@
+import {spawn} from "node:child_process";
+import {mkdtemp,readFile,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join,resolve,sep} from "node:path";
+import {createServer} from "node:http";
+import assert from "node:assert/strict";
+const browserPath=process.env.CHROMIUM_BIN||"chromium";
+const root=resolve("."),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const dir=await mkdtemp(join(tmpdir(),"cinder-browser-"));
+const server=createServer(async(req,res)=>{
+ try{
+  const pathname=new URL(req.url,"http://localhost").pathname;
+  let path=resolve(root,"."+decodeURIComponent(pathname)+(pathname.endsWith("/")?"index.html":""));
+  if(!path.startsWith(root+sep))return res.writeHead(403).end();
+  const body=await readFile(path);
+  const types={html:"text/html",css:"text/css",js:"text/javascript"};
+  res.writeHead(200,{"Content-Type":types[path.split(".").pop()]||"text/plain"}).end(body);
+ }catch{res.writeHead(404).end()}
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const base="http://127.0.0.1:"+server.address().port;
+const browser=spawn(browserPath,["--no-sandbox","--headless","--disable-dev-shm-usage","--user-data-dir="+dir,"--remote-debugging-port=0","about:blank"],{stdio:"ignore"});
+let socket,seq=0;const slots=new Map(),errors=[];
+try{
+ const port=await (async()=>{for(let j=0;j<100;j++){try{return (await readFile(join(dir,"DevToolsActivePort"),"utf8")).split("\n")[0]}catch{await sleep(70)}}throw Error("Chromium did not start")})();
+ const [tab]=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+ socket=new WebSocket(tab.webSocketDebuggerUrl);
+ await new Promise((ok,fail)=>{socket.addEventListener("open",ok,{once:true});socket.addEventListener("error",fail,{once:true})});
+ socket.addEventListener("message",e=>{const m=JSON.parse(e.data);if(m.method==="Runtime.exceptionThrown")errors.push(m.params.exceptionDetails.text);if(slots.has(m.id)){const [ok,fail]=slots.get(m.id);slots.delete(m.id);m.error?fail(Error(m.error.message)):ok(m.result)}});
+ const cdp=(method,params={})=>new Promise((ok,fail)=>{const id=++seq;slots.set(id,[ok,fail]);socket.send(JSON.stringify({id,method,params}))});
+ const expr=async expression=>{const r=await cdp("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
+ const go=async (route,tag)=>{await cdp("Page.navigate",{url:base+route});for(let j=0;j<100;j++){try{if(await expr("location.pathname==="+JSON.stringify(route)+" && !!customElements.get("+JSON.stringify(tag)+") && !!document.querySelector("+JSON.stringify(tag)+")?.shadowRoot"))return}catch{}await sleep(40)}throw Error("Route not ready: "+route)};
+ const key=async(key,code=key,v=0)=>{for(const type of ["keyDown","keyUp"])await cdp("Input.dispatchKeyEvent",{type,key,code,windowsVirtualKeyCode:v,nativeVirtualKeyCode:v})};
+ const inspect=(m,s)=>expr("(()=>{const e=document.querySelector('cinder-"+m+"');const b=e.shadowRoot.querySelector('input,button,select');return "+s+"})()");
+ await cdp("Runtime.enable");
+ await go("/","cinder-lantern");
+ assert.equal(await expr("document.querySelectorAll('main section').length"),3);
+ await inspect("lantern","(b.focus(),window.ev=[],e.addEventListener('cinder-change',x=>ev.push(x.detail.value)),null)");
+ await key("ArrowRight","ArrowRight",39);
+ assert.equal(await inspect("lantern","e.value"),63);
+ assert.deepEqual(await expr("ev"),[63]);
+ assert.equal(await inspect("lantern","e.raf!==0"),true);
+ await sleep(420);
+ assert.equal(await inspect("lantern","e.frame"),63);
+ assert.equal(await inspect("lantern","e.raf"),0);
+ await cdp("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
+ await cdp("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+ for(const m of ["lantern","shutter","storyboard"]){
+  await go("/"+m+"/","cinder-"+m);
+  assert.equal(await expr("document.documentElement.scrollWidth <= innerWidth"),true);
+  assert.equal(await expr("['lantern','shutter','storyboard'].filter(m=>customElements.get('cinder-'+m)).length"),1);
+  const before=await inspect(m,"e.canvas.toDataURL()");
+  await inspect(m,"(b.focus(),null)");
+  if(m==="lantern")await key("End","End",35);
+  if(m==="shutter")await key(" ","Space",32);
+  if(m==="storyboard"){await key("End","End",35);await key("Enter","Enter",13);}
+  assert.equal(await inspect(m,"e.value"),({lantern:100,shutter:1,storyboard:3})[m],m);
+  assert.notEqual(await inspect(m,"e.canvas.toDataURL()"),before,m);
+  assert.equal(await inspect(m,"e.raf"),0,m);
+ }
+ assert.deepEqual(errors,[]);
+ console.log("Chromium: gallery and three isolated routes passed; keyboard, changed art, idle animation, 390px layout, reduced motion, no exceptions.");
+}finally{
+ socket?.close();browser.kill();server.close();await sleep(200);await rm(dir,{recursive:true,force:true,maxRetries:3});
+}
