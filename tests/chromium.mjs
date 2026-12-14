@@ -63,6 +63,15 @@ try{
   assert.notEqual(await inspect(m,"e.canvas.toDataURL()"),before,m);
   assert.equal(await inspect(m,"e.raf"),0,m);
  }
+ await go("/shutter/","cinder-shutter");
+ await cdp("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
+ const [tapX,tapY]=await inspect("shutter","(b.scrollIntoView({block:'center'}), [b.getBoundingClientRect().x+b.offsetWidth/2,b.getBoundingClientRect().y+b.offsetHeight/2])");
+ await cdp("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:tapX,y:tapY}]});
+ await cdp("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+ await sleep(70);
+ assert.equal(await inspect("shutter","e.value"),1);
+ assert.equal(await inspect("shutter","e.raf"),0);
+ await cdp("Emulation.setTouchEmulationEnabled",{enabled:false});
  await cdp("Emulation.setDeviceMetricsOverride",{width:1100,height:840,deviceScaleFactor:1,mobile:false});
  await cdp("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
  await go("/shutter/","cinder-shutter");
