@@ -1,0 +1,18 @@
+{
+  "name": "@brajesh31-dev/cinderfolio-ui-lantern",
+  "version": "1.0.0",
+  "description": "Adjust lantern exposure from 0 to 100.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "exports": "./lantern.js",
+  "files": [
+    "lantern.js"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/cinderfolio-ui.git",
+    "directory": "lantern"
+  },
+  "sideEffects": true
+}
