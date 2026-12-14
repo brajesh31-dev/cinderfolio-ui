@@ -65,6 +65,30 @@ try{
  }
  await cdp("Emulation.setDeviceMetricsOverride",{width:1100,height:840,deviceScaleFactor:1,mobile:false});
  await cdp("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
+ await go("/shutter/","cinder-shutter");
+ const shutterPhases=await inspect("shutter",`(()=>{
+  let time=0,id=0,queued=new Map();
+  Object.defineProperty(performance,"now",{value:()=>time});
+  window.requestAnimationFrame=fn=>(queued.set(++id,fn),id);
+  window.cancelAnimationFrame=n=>queued.delete(n);
+  const run=t=>{time=t;const batch=[...queued.values()];queued.clear();batch.forEach(fn=>fn(time))};
+  const original=e.canvas.toDataURL();
+  const changes=[];e.addEventListener("cinder-change",event=>changes.push(event.detail.value));
+  b.click();run(80);
+  const unlatchesFirst=e.latch>0&&e.frame===0;
+  run(326);
+  const partial=e.frame>0&&e.frame<1;
+  const changed=e.canvas.toDataURL()!==original;
+  const reversalStart=e.frame;
+  b.click();run(327);
+  const reversalContinuous=e.frame===reversalStart;
+  run(801);
+  const reseatsAfterTravel=e.frame===0&&e.latch>0;
+  run(900);
+  const settled=e.frame===0&&e.latch===0&&e.raf===0&&queued.size===0&&e.canvas.toDataURL()===original;
+  return {unlatchesFirst,partial,changed,reversalContinuous,reseatsAfterTravel,settled,changes};
+ })()`);
+ assert.deepEqual(shutterPhases,{unlatchesFirst:true,partial:true,changed:true,reversalContinuous:true,reseatsAfterTravel:true,settled:true,changes:[1,0]});
  for(const m of ["registration","matte-wipe"]){
   await go("/"+m+"/","cinder-"+m);
   const start=await inspect(m,"e.value");
