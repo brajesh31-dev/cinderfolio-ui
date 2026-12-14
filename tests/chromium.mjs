@@ -30,12 +30,15 @@ try{
  const cdp=(method,params={})=>new Promise((ok,fail)=>{const id=++seq;slots.set(id,[ok,fail]);socket.send(JSON.stringify({id,method,params}))});
  const expr=async expression=>{const r=await cdp("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
  const go=async (route,tag)=>{await cdp("Page.navigate",{url:base+route});for(let j=0;j<100;j++){try{if(await expr("location.pathname==="+JSON.stringify(route)+" && !!customElements.get("+JSON.stringify(tag)+") && !!document.querySelector("+JSON.stringify(tag)+")?.shadowRoot"))return}catch{}await sleep(40)}throw Error("Route not ready: "+route)};
- const key=async(key,code=key,v=0)=>{for(const type of ["keyDown","keyUp"])await cdp("Input.dispatchKeyEvent",{type,key,code,windowsVirtualKeyCode:v,nativeVirtualKeyCode:v})};
+ const key=async(key,code=key,v=0)=>{for(const type of ["rawKeyDown","keyUp"])await cdp("Input.dispatchKeyEvent",{type,key,code,windowsVirtualKeyCode:v,nativeVirtualKeyCode:v})};
  const inspect=(m,s)=>expr("(()=>{const e=document.querySelector('cinder-"+m+"');const b=e.shadowRoot.querySelector('input,button,select');return "+s+"})()");
  await cdp("Runtime.enable");
+ await cdp("Page.bringToFront");
+ await cdp("Emulation.setFocusEmulationEnabled",{enabled:true});
  await go("/","cinder-lantern");
- assert.equal(await expr("document.querySelectorAll('main section').length"),3);
+ assert.equal(await expr("document.querySelectorAll('main section').length"),5);
  await inspect("lantern","(b.focus(),window.ev=[],e.addEventListener('cinder-change',x=>ev.push(x.detail.value)),null)");
+ assert.equal(await inspect("lantern","e.shadowRoot.activeElement === b"),true);
  await key("ArrowRight","ArrowRight",39);
  assert.equal(await inspect("lantern","e.value"),63);
  assert.deepEqual(await expr("ev"),[63]);
@@ -45,21 +48,43 @@ try{
  assert.equal(await inspect("lantern","e.raf"),0);
  await cdp("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
  await cdp("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
- for(const m of ["lantern","shutter","storyboard"]){
+ for(const m of ["lantern","shutter","storyboard","registration","matte-wipe"]){
   await go("/"+m+"/","cinder-"+m);
   assert.equal(await expr("document.documentElement.scrollWidth <= innerWidth"),true);
-  assert.equal(await expr("['lantern','shutter','storyboard'].filter(m=>customElements.get('cinder-'+m)).length"),1);
+  assert.equal(await expr("['lantern','shutter','storyboard','registration','matte-wipe'].filter(m=>customElements.get('cinder-'+m)).length"),1);
   const before=await inspect(m,"e.canvas.toDataURL()");
   await inspect(m,"(b.focus(),null)");
   if(m==="lantern")await key("End","End",35);
   if(m==="shutter")await key(" ","Space",32);
   if(m==="storyboard"){await key("End","End",35);await key("Enter","Enter",13);}
-  assert.equal(await inspect(m,"e.value"),({lantern:100,shutter:1,storyboard:3})[m],m);
+  if(m==="registration")await key("Home","Home",36);
+  if(m==="matte-wipe")await key("End","End",35);
+  assert.equal(await inspect(m,"e.value"),({lantern:100,shutter:1,storyboard:3,registration:-16,"matte-wipe":100})[m],m);
   assert.notEqual(await inspect(m,"e.canvas.toDataURL()"),before,m);
   assert.equal(await inspect(m,"e.raf"),0,m);
  }
+ await cdp("Emulation.setDeviceMetricsOverride",{width:1100,height:840,deviceScaleFactor:1,mobile:false});
+ await cdp("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
+ for(const m of ["registration","matte-wipe"]){
+  await go("/"+m+"/","cinder-"+m);
+  const start=await inspect(m,"e.value");
+  const before=await inspect(m,"e.canvas.toDataURL()");
+  await inspect(m,"(b.focus(),window.events=[],e.addEventListener('cinder-change',x=>events.push([x.detail.value,x.bubbles,x.composed])),null)");
+  await key("End","End",35);
+  const target=m==="registration"?16:100;
+  assert.deepEqual(await expr("events"),[[target,true,true]],m);
+  assert.equal(await inspect(m,"e.value"),target,m);
+  assert.equal(await inspect(m,"e.raf!==0"),true,m);
+  await sleep(145);
+  const middle=await inspect(m,"e.frame");
+  assert.ok(middle>start&&middle<target,m);
+  assert.notEqual(await inspect(m,"e.canvas.toDataURL()"),before,m);
+  await sleep(550);
+  assert.equal(await inspect(m,"e.frame"),target,m);
+  assert.equal(await inspect(m,"e.raf"),0,m);
+ }
  assert.deepEqual(errors,[]);
- console.log("Chromium: gallery and three isolated routes passed; keyboard, changed art, idle animation, 390px layout, reduced motion, no exceptions.");
+ console.log("Chromium: gallery and five isolated routes passed; keyboard, changed art, idle animation, 390px layout, reduced motion, no exceptions.");
 }finally{
  socket?.close();browser.kill();server.close();await sleep(200);await rm(dir,{recursive:true,force:true,maxRetries:3});
 }
