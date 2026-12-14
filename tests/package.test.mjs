@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,readdirSync,mkdirSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-const modes=['lantern','shutter','storyboard'];
+const modes=['lantern','shutter','storyboard','registration','matte-wipe'];
 test('site entry and independently addressable component documents',()=>{
  const root=readFileSync('index.html','utf8');
  for(const m of modes){
@@ -29,4 +29,4 @@ function pack(dir,modesExpected){
  }finally{rmSync(t,{recursive:true,force:true})}
 }
 for(const m of modes)test(m+' offline package registers only its own tag',()=>pack(m,[m]));
-test('umbrella offline package registers all three tags',()=>pack('.',modes));
+test('umbrella offline package registers all five tags',()=>pack('.',modes));
