@@ -17,11 +17,11 @@ Five standalone animated Web Components, with warm cel shading, layered silhouet
 
 | Component | Native interaction | Independent install after registry publication |
 | --- | --- | --- |
-| Lantern Exposure | Range, arrows and Home/End | `npm install @brajesh31-dev/cinderfolio-ui-lantern` |
-| Ink Shutter | Toggle, Space or Enter | `npm install @brajesh31-dev/cinderfolio-ui-shutter` |
-| Cel Sequencer | Four-option select | `npm install @brajesh31-dev/cinderfolio-ui-storyboard` |
-| Registration Table | Range, arrows and Home/End | `npm install @brajesh31-dev/cinderfolio-ui-registration` |
-| Matte Wipe | Range, arrows and Home/End | `npm install @brajesh31-dev/cinderfolio-ui-matte-wipe` |
+| Lantern Exposure · paper and brass | Range, arrows and Home/End | `npm install @brajesh31-dev/cinderfolio-ui-lantern` |
+| Ink Shutter · lacquer crane gate | Toggle, Space or Enter | `npm install @brajesh31-dev/cinderfolio-ui-shutter` |
+| Cel Sequencer · four footbridge cels | Four-option select | `npm install @brajesh31-dev/cinderfolio-ui-storyboard` |
+| Registration Table · two-ink moth print | Range, arrows and Home/End | `npm install @brajesh31-dev/cinderfolio-ui-registration` |
+| Matte Wipe · observatory color grades | Range, arrows and Home/End | `npm install @brajesh31-dev/cinderfolio-ui-matte-wipe` |
 
 ## Run and integrate
 
