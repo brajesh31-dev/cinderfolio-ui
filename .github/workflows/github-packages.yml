@@ -1,7 +1,5 @@
 name: Publish scoped GitHub Packages
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -17,12 +15,13 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      TAG: ${{ inputs.tag }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           ref: refs/tags/${{ env.TAG }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
           registry-url: https://npm.pkg.github.com
@@ -31,6 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           gh release view "$TAG" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not' | grep -qx true
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" | jq -e 'flatten | length == 0'
@@ -46,6 +46,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ github.token }}
           REGISTRY: https://npm.pkg.github.com
         run: |
+          set -euo pipefail
           for d in . lantern shutter storyboard registration matte-wipe; do
             (
               cd "$d"
@@ -54,10 +55,15 @@ jobs:
               error="$(mktemp)"
               if ! registry_integrity="$(npm view "$pkg" dist.integrity --registry "$REGISTRY" 2>"$error")"; then
                 grep -q 'E404' "$error" || { cat "$error"; exit 1; }
-                npm publish --registry "$REGISTRY"
+                npm publish --ignore-scripts --registry "$REGISTRY"
                 registry_integrity="$(npm view "$pkg" dist.integrity --registry "$REGISTRY")"
               fi
               rm -f "$error"
               [[ "$registry_integrity" == "$local_integrity" ]]
+              check="$(mktemp -d)"
+              npm install --prefix "$check" --ignore-scripts --no-audit --no-fund --no-package-lock --registry "$REGISTRY" "$pkg"
+              entry="$(node -p 'const e=require("./package.json").exports;typeof e==="string"?e:e["."]')"
+              cmp "${entry#./}" "$check/node_modules/${pkg%@*}/${entry#./}"
+              rm -rf "$check"
             )
           done
