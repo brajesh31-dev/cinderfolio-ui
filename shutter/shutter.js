@@ -20,14 +20,14 @@ class CinderControl extends HTMLElement {
   output{color:#ffdbab;font-variant-numeric:tabular-nums;font-size:.83rem;letter-spacing:.07em}
   </style><article><canvas width="720" height="360" aria-hidden="true"></canvas><div class="details"><h2>${title}</h2><p>${hint}</p><div class="bar">${field}<output aria-hidden="true"></output></div></div></article>`;
   this.canvas=this.shadowRoot.querySelector("canvas"); this.ctx=this.canvas.getContext("2d"); this.control=this.shadowRoot.querySelector("input,button,select"); this.out=this.shadowRoot.querySelector("output");
-  this.value=mode==="lantern"?62:0; this.frame=this.target=this.value; this.media=matchMedia("(prefers-reduced-motion: reduce)");
+  this._value=mode==="lantern"?62:0; this.frame=this.target=this._value; this.raf=0; this.media=matchMedia("(prefers-reduced-motion: reduce)");
   this.onMedia=()=>{cancelAnimationFrame(this.raf);this.raf=0;this.frame=this.target;this.draw(1)};
   this.control.addEventListener(mode==="shutter"?"click":mode==="lantern"?"input":"change",()=>{
    this.setValue(mode==="shutter"?1-this.value:mode==="lantern"?+this.control.value:this.control.selectedIndex,true);
   });
  }
  connectedCallback(){this.frame=this.target=this.value;this.media.addEventListener("change",this.onMedia);this.sync();this.draw(1)}
- disconnectedCallback(){this.frame=this.target=this.value;this.media.removeEventListener("change",this.onMedia);cancelAnimationFrame(this.raf)}
+ disconnectedCallback(){this.frame=this.target=this.value;this.media.removeEventListener("change",this.onMedia);cancelAnimationFrame(this.raf);this.raf=0}
  get value(){return this._value} set value(v){this.setValue(v)}
  setValue(v,emit=false){
   if(!Number.isFinite(Number(v)))return;
