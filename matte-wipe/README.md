@@ -1,7 +1,7 @@
 # Matte Wipe
 
-Slide the matte across the valley to move between cool dusk and a warm lantern exposure. The native range supports arrows and Home/End. Keyboard and touch set the same integer value. Reduced motion skips intermediate frames.
+Compare warm and cool grades of the same observatory print. The slider moves a matte edge across the composition without moving the image. At either endpoint the edge disappears, leaving one uninterrupted exposure.
 
-`cinder-matte-wipe.value` accepts 0–100 and defaults to 30. Only user changes emit `cinder-change` with `detail.value`. The drawing is procedural, decorative Canvas; no external media.
+Use `<cinder-matte-wipe></cinder-matte-wipe>` after importing `matte-wipe.js`. The `.value` property is an integer from `0` (all cool) through `100` (all warm), initially `30`. User input dispatches a bubbling, composed `cinder-change` event. The percentage is in `event.detail.value`. See the [API reference](../docs/API.md) for other integration details.
 
-After registry publication: `npm install @brajesh31-dev/cinderfolio-ui-matte-wipe`.
+The native range supports touch, pointer, arrows, Home, and End. It announces the warm percentage without requiring users to distinguish the color grades. The slider updates immediately with reduced motion, without the moving edge highlight.
