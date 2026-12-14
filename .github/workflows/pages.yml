@@ -25,8 +25,9 @@ jobs:
         run: |
           mkdir site
           cp index.html gallery.css cinderfolio-ui.js LICENSE llms.txt llm.txt site/
-          cp -r lantern shutter storyboard docs site/
-          cp PHASES.md site/
+          cp -r lantern shutter storyboard registration matte-wipe docs site/
+          cp PHASES.md README.md CONTRIBUTING.md SECURITY.md CHANGELOG.md NOTICE.md site/
+          printf '{"commit":"%s"}\n' "$GITHUB_SHA" > site/version.json
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
