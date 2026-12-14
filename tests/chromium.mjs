@@ -19,10 +19,28 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const base="http://127.0.0.1:"+server.address().port;
-const browser=spawn(browserPath,["--no-sandbox","--headless","--disable-dev-shm-usage","--user-data-dir="+dir,"--remote-debugging-port=0","about:blank"],{stdio:"ignore"});
+const browser=spawn(browserPath,[
+ "--no-sandbox","--headless","--disable-gpu","--disable-dev-shm-usage",
+ "--no-first-run","--no-default-browser-check","--user-data-dir="+dir,
+ "--remote-debugging-port=0","about:blank"
+],{stdio:["ignore","ignore","pipe"]});
+let stderr="",spawnError;
+browser.stderr.on("data",chunk=>{stderr=(stderr+String(chunk)).slice(-6000)});
+browser.on("error",error=>{spawnError=error});
 let socket,seq=0;const slots=new Map(),errors=[];
 try{
- const port=await (async()=>{for(let j=0;j<100;j++){try{return (await readFile(join(dir,"DevToolsActivePort"),"utf8")).split("\n")[0]}catch{await sleep(70)}}throw Error("Chromium did not start")})();
+ const port=await (async()=>{
+  const deadline=Date.now()+30000;
+  while(Date.now()<deadline){
+   if(spawnError)throw Error("Cannot launch "+browserPath,{cause:spawnError});
+   if(browser.exitCode!==null||browser.signalCode!==null)break;
+   const info=await readFile(join(dir,"DevToolsActivePort"),"utf8").catch(()=>null);
+   const port=info?.split("\n")[0];
+   if(port&&/^\d+$/.test(port))return port;
+   await sleep(100);
+  }
+  throw Error("Chromium did not start (exit "+browser.exitCode+", signal "+browser.signalCode+")\n"+stderr);
+ })();
  const [tab]=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json();
  socket=new WebSocket(tab.webSocketDebuggerUrl);
  await new Promise((ok,fail)=>{socket.addEventListener("open",ok,{once:true});socket.addEventListener("error",fail,{once:true})});
