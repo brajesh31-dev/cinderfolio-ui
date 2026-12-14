@@ -9,13 +9,17 @@
     ".": "./cinderfolio-ui.js",
     "./lantern": "./lantern/lantern.js",
     "./shutter": "./shutter/shutter.js",
-    "./storyboard": "./storyboard/storyboard.js"
+    "./storyboard": "./storyboard/storyboard.js",
+    "./registration": "./registration/registration.js",
+    "./matte-wipe": "./matte-wipe/matte-wipe.js"
   },
   "files": [
     "cinderfolio-ui.js",
     "lantern/lantern.js",
     "shutter/shutter.js",
-    "storyboard/storyboard.js"
+    "storyboard/storyboard.js",
+    "registration/registration.js",
+    "matte-wipe/matte-wipe.js"
   ],
   "repository": {
     "type": "git",
