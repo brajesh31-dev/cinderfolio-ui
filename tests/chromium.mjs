@@ -89,6 +89,27 @@ try{
   return {unlatchesFirst,partial,changed,reversalContinuous,reseatsAfterTravel,settled,changes};
  })()`);
  assert.deepEqual(shutterPhases,{unlatchesFirst:true,partial:true,changed:true,reversalContinuous:true,reseatsAfterTravel:true,settled:true,changes:[1,0]});
+ await go("/storyboard/","cinder-storyboard");
+ const cels=await inspect("storyboard",`(()=>{
+  let time=0,id=0,queued=new Map();
+  Object.defineProperty(performance,"now",{value:()=>time});
+  window.requestAnimationFrame=fn=>(queued.set(++id,fn),id);
+  window.cancelAnimationFrame=n=>queued.delete(n);
+  const run=t=>{time=t;const batch=[...queued.values()];queued.clear();batch.forEach(fn=>fn(time))};
+  const initial=e.canvas.toDataURL();
+  const changes=[];e.addEventListener("cinder-change",event=>changes.push(event.detail.value));
+  b.selectedIndex=2;b.dispatchEvent(new Event("change"));
+  run(165);
+  const held=e.frame===0&&e.value===2&&e.canvas.toDataURL()!==initial;
+  run(264);
+  const cut=e.frame===2&&e.raf!==0;
+  run(499);
+  const rest=e.frame===2&&e.raf===0&&queued.size===0;
+  const stills=[];
+  for(let i=0;i<4;i++){e.value=i;time+=500;run(time);stills.push(e.canvas.toDataURL())}
+  return {held,cut,rest,unique:new Set(stills).size,changes};
+ })()`);
+ assert.deepEqual(cels,{held:true,cut:true,rest:true,unique:4,changes:[2]});
  for(const m of ["registration","matte-wipe"]){
   await go("/"+m+"/","cinder-"+m);
   const start=await inspect(m,"e.value");
