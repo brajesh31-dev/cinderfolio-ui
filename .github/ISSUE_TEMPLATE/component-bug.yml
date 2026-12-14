@@ -1,0 +1,31 @@
+name: Component bug
+description: Report a gallery, standalone, or package behavior problem.
+title: "[Bug]: "
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component, version or commit, and demo route
+      placeholder: Registration Table, main, /registration/
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Input, expected behavior, and observed behavior
+      description: Include the keyboard, pointer, or touch sequence and any output value.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device, and reduced-motion setting
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Public report
+      options:
+        - label: This report has no credentials or private data and is not a security report.
+          required: true
