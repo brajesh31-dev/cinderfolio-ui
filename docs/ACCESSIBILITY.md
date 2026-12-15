@@ -15,3 +15,10 @@ With the system's reduced-motion preference on, a change paints the final cel wi
 ## Verification
 
 Use the standalone demos first: tab to each control, set both endpoints or test all choices, compare the displayed artwork to the reported value, and repeat with reduced motion. Check the gallery at a 390px viewport and confirm that each control remains reachable without horizontal scrolling. The Chromium suite covers native keyboard input, layout, motion settling, and reduced motion; it is not a screen-reader or full conformance certification.
+
+
+## Manual checks before embedding
+
+With a keyboard, Tab through the precise native label, use arrows and Home/End on a range, Space/Enter on the shutter, and arrows/Enter on the selector. Confirm the readable result reflects the requested value even while the cel is catching up. With reduced motion repeat the interaction and assert the same value. Use high zoom, narrow viewport, forced colors, and a screen reader supported by the actual host application. The canvas should not duplicate announcements; make any host state needed by a user available as real text.
+
+Automated Chromium coverage exercises keyboard, touch, canvas pose changes and reduced motion. It does not certify all assistive technology combinations. Report specific behavior via [Support](../SUPPORT.md), and use [Compatibility](../COMPATIBILITY.md) for the limits.
