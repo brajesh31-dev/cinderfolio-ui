@@ -1,0 +1,27 @@
+name: Feature request
+description: Describe a user task that Cinderfolio does not yet support
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional values and do not share private information or assets.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: "Explain the user and situation."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened
+      description: "Which existing instrument is closest to this task?"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected outcome
+      description: "Describe success with and without animation."
+    validations:
+      required: true
