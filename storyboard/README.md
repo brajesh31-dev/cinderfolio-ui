@@ -1,14 +1,22 @@
 # Cel Sequencer
 
-A four-preset selector built around hand-drawn lighting cels. The footbridge stays registered to the same film position while dawn, dusk, rain, and dream change the light and foreground marks. The strip pulls the outgoing cel through the gate, briefly darkens at the frame cut, then lands on the selected cel. Reversing which preset you select reverses the travel direction.
+Four hand-authored footbridge exposures through a fixed registration.
 
-## Use it
+## Try it
 
-```html
-<script type="module" src="./storyboard/storyboard.js"></script>
+[Open the standalone control](https://brajesh31-dev.github.io/cinderfolio-ui/storyboard/)
+
+Choose Dawn, Dusk, Rain, or Dream. Their values are 0 through 3. In normal motion the film transport and exposure cut can be distinguished; the native selection remains valid before the canvas settles.
+
+## Integrate
+
+Place the module beside your HTML and serve it over HTTP:
+
+~~~html
+<script type="module" src="./storyboard.js"></script>
 <cinder-storyboard></cinder-storyboard>
-```
+~~~
 
-Set `.value` to a preset index, from `0` (Dawn) to `3` (Dream). A user selection dispatches one bubbling, composed `cinder-change` event with the index in `event.detail.value`. Assigning the property selects a preset without emitting an event. See the [API reference](../docs/API.md) for package and integration examples.
+For a bundler choose the leaf package `@brajesh31-dev/cinderfolio-ui-storyboard@1.0.0` through the scoped GitHub Packages registry, or use the umbrella's `/storyboard` subpath. See [install and integration](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/INTEGRATION.md) for authentication and verified archives.
 
-The native select works with keyboard, touch, and assistive technology. The illustration is decorative. Reduced-motion users see the selected cel immediately, without the exposure change or travel. The canvas sleeps after the frame lands.
+Assigning `value` is silent and clamps the numeric state. Native actions emit a bubbling, composed `cinder-change` event with `detail.value`; do not sample the canvas for application state. See [API](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/API.md) and [Accessibility](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/ACCESSIBILITY.md). Original art and code by Brajesh Kumar; retain the [MIT license](LICENSE).
