@@ -1,7 +1,22 @@
 # Registration Table
 
-Align a translucent ink plate over a moth print. The slider moves only the blue layer; the brass pins and rust print stay fixed. At zero, the print contours and corner crosses coincide and the readout says **ON THE PINS**. A small highlight on the pins marks the end of the alignment.
+A signed two-ink printing adjustment with fixed brass pins.
 
-Use `<cinder-registration></cinder-registration>` after importing `registration.js`. The `.value` property is a whole-number offset between `-16` and `16`, initially `9`. User input emits a bubbling, composed `cinder-change` event with that offset in `event.detail.value`. The visual plate movement is amplified to make small offsets easier to see. See the [API reference](../docs/API.md) for package and event details.
+## Try it
 
-The native range supports touch, pointer, arrows, Home, and End. Its spoken value includes the signed offset or **ON THE PINS**. Reduced motion updates the alignment directly.
+[Open the standalone control](https://brajesh31-dev.github.io/cinderfolio-ui/registration/)
+
+Use the native range from −16 to +16, default 9. Zero aligns the inks with both pins. The drawing enlarges displacement; the signed numeric value is authoritative.
+
+## Integrate
+
+Place the module beside your HTML and serve it over HTTP:
+
+~~~html
+<script type="module" src="./registration.js"></script>
+<cinder-registration></cinder-registration>
+~~~
+
+For a bundler choose the leaf package `@brajesh31-dev/cinderfolio-ui-registration@1.0.0` through the scoped GitHub Packages registry, or use the umbrella's `/registration` subpath. See [install and integration](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/INTEGRATION.md) for authentication and verified archives.
+
+Assigning `value` is silent and clamps the numeric state. Native actions emit a bubbling, composed `cinder-change` event with `detail.value`; do not sample the canvas for application state. See [API](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/API.md) and [Accessibility](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/ACCESSIBILITY.md). Original art and code by Brajesh Kumar; retain the [MIT license](LICENSE).
