@@ -5,7 +5,7 @@ import {join,resolve,sep} from "node:path";
 import {createServer} from "node:http";
 import assert from "node:assert/strict";
 const browserPath=process.env.CHROMIUM_BIN||"chromium";
-const root=resolve("."),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const root=resolve(process.env.CINDER_SITE||"."),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const dir=await mkdtemp(join(tmpdir(),"cinder-browser-"));
 const server=createServer(async(req,res)=>{
  try{
@@ -155,6 +155,15 @@ try{
   assert.equal(await inspect(m,"e.frame"),target,m);
   assert.equal(await inspect(m,"e.raf"),0,m);
  }
+ await go("/examples/cel-notes/","cinder-registration");
+ assert.equal(await expr("document.querySelector('#latest').textContent"),"No native edits yet.");
+ await inspect("registration","(b.focus(),null)");
+ await key("End","End",35);
+ assert.equal(await expr("document.querySelector('#latest').textContent"),"Film offset changed to 16.");
+ await expr("document.querySelector('#reset').click()");
+ assert.equal(await inspect("registration","e.value"),0);
+ assert.equal(await expr("document.querySelector('#values').textContent"),"Film offset: 0; matte: 30%.");
+ assert.equal(await expr("document.querySelector('#latest').textContent"),"Study reset without a native edit.");
  assert.deepEqual(errors,[]);
  console.log("Chromium: gallery and five isolated routes passed; keyboard, changed art, idle animation, 390px layout, reduced motion, no exceptions.");
 }finally{
