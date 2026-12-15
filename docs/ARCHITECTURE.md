@@ -28,3 +28,8 @@ Animation stops when it reaches its target. Disconnect removes the animation and
 ## Deployment boundary
 
 GitHub Pages hosts browser modules and demos. The root package exposes all five controls and named subpaths; each component directory is also packable alone. Pages and package contents are intentionally different: the browser site contains demos and documentation, while the package contains runtime JavaScript and the MIT license.
+
+
+## Verify the static boundary
+
+The staged build records the exact source SHA in `version.json` and includes the workbench, five leaves, docs and one real host integration. CI tests the staged copy so a missing allowlist entry cannot be masked by the full checkout. The source ZIP, standalone GitHub Packages, and live browser build are separate transports. See [Verification](VERIFICATION.md) for the matching process and [Release](RELEASING.md) for immutability.
