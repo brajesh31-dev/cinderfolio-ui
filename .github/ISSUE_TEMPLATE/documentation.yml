@@ -1,0 +1,27 @@
+name: Documentation report
+description: Report an unclear, incorrect, or broken documentation route
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional values and do not share private information or assets.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: "Link the exact doc and heading."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened
+      description: "Explain what you tried or what information is absent."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected outcome
+      description: "What correction would make the instructions work?"
+    validations:
+      required: true
