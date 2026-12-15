@@ -1,20 +1,22 @@
 # Ink Shutter
 
-A binary disclosure control with a lacquer optical gate. When opening, the latch lifts before the two leaves slide apart and the crane projection comes into focus. Closing reverses the action: the light disappears behind the leaves, then the latch seats. Rapid changes start from the visible position instead of restarting the whole animation.
+A paired lacquer shutter with a mechanical latch.
 
-## Use it
+## Try it
 
-Load `shutter.js` as a browser module and add the element:
+[Open the standalone control](https://brajesh31-dev.github.io/cinderfolio-ui/shutter/)
 
-```html
-<script type="module" src="./shutter/shutter.js"></script>
+Use Space or Enter to change between closed (0) and open (1). Closing reverses travel and reseats the latch after the leaves meet. Under reduced motion, the final open or closed state still applies.
+
+## Integrate
+
+Place the module beside your HTML and serve it over HTTP:
+
+~~~html
+<script type="module" src="./shutter.js"></script>
 <cinder-shutter></cinder-shutter>
-```
+~~~
 
-After the registry package is published, you can also import `@brajesh31-dev/cinderfolio-ui-shutter` in a bundler.
+For a bundler choose the leaf package `@brajesh31-dev/cinderfolio-ui-shutter@1.0.0` through the scoped GitHub Packages registry, or use the umbrella's `/shutter` subpath. See [install and integration](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/INTEGRATION.md) for authentication and verified archives.
 
-The `.value` property is `0` when closed and `1` when open. Listen for the bubbling, composed `cinder-change` event to get user changes via `event.detail.value`. Assigning the property updates the control without dispatching that event. For other integration examples, see the [API reference](../docs/API.md).
-
-## Input and motion
-
-Focus the native button with Tab and use Space or Enter to toggle. Pointer and touch use that same button. The button's pressed state exposes the setting; the projection is decorative. Reduced motion renders the requested position immediately. The canvas stops drawing when the gate settles and cancels pending frames when removed.
+Assigning `value` is silent and clamps the numeric state. Native actions emit a bubbling, composed `cinder-change` event with `detail.value`; do not sample the canvas for application state. See [API](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/API.md) and [Accessibility](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/ACCESSIBILITY.md). Original art and code by Brajesh Kumar; retain the [MIT license](LICENSE).
