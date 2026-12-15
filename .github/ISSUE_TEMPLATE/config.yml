@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report security issues privately
+    url: https://github.com/brajesh31-dev/cinderfolio-ui/security/policy
+    about: Use the private reporting path for vulnerabilities; do not post credentials.
