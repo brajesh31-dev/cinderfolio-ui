@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" role="img" aria-labelledby="title desc">
+  <title id="title">Cinderfolio studio plate</title><desc id="desc">Three printed study panels: paper lantern, an ink registration cross with brass pins, and warm light crossing an observatory matte.</desc>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f1d099"/><stop offset="1" stop-color="#c8875d"/></linearGradient>
+    <radialGradient id="lamp"><stop stop-color="#fff0ae"/><stop offset="1" stop-color="#dc7b49"/></radialGradient>
+    <pattern id="rule" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16H16V0" fill="none" stroke="#c99b70" stroke-opacity=".17"/></pattern>
+    <clipPath id="matte"><rect x="729" y="80" width="304" height="216" rx="5"/></clipPath>
+  </defs>
+  <rect width="1120" height="400" rx="14" fill="#261d19"/>
+  <rect x="17" y="17" width="1086" height="366" rx="8" fill="url(#paper)" stroke="#8e5340"/>
+  <path d="M46 58h1028M46 332h1028" stroke="#63372b" stroke-width="2"/>
+  <g font-family="monospace" fill="#492a25" font-size="13" letter-spacing="2">
+    <text x="64" y="45">CINDERFOLIO / ANIMATION CEL STUDIES</text><text x="1050" y="45" text-anchor="end">STUDIO PLATE · 01</text>
+    <text x="65" y="359">01 / LANTERN EXPOSURE</text><text x="392" y="359">02 / INK REGISTRATION</text><text x="730" y="359">03 / MATTE EDGE</text>
+  </g>
+  <g fill="#3b2925" stroke="#774838"><rect x="65" y="80" width="303" height="216" rx="5"/><rect x="392" y="80" width="303" height="216" rx="5"/><rect x="729" y="80" width="304" height="216" rx="5"/></g>
+  <g fill="url(#rule)"><rect x="65" y="80" width="303" height="216"/><rect x="392" y="80" width="303" height="216"/></g>
+  <g stroke="#6f4136" stroke-width="6" fill="url(#lamp)"><path d="M176 126Q216 105 255 126L271 215Q214 250 162 215Z"/><path d="M192 122L183 223M218 118L217 234M243 122L251 224" fill="none"/></g>
+  <path d="M178 124h76m-91 94h108m-55-111V91" stroke="#e3aa68" stroke-width="5"/>
+  <g fill="none" stroke-width="2"><path d="M479 187h125m-63-62v123" stroke="#d1a072"/><path d="M490 187q28-43 51 0-19 41-51 0m105 0q-31-46-54 0 20 42 54 0" stroke="#e8986c"/><path d="M499 186q24-41 53-3-15 33-53 3m103 0q-27-40-50-3 15 33 50 3" stroke="#83968e"/></g>
+  <g fill="#d4a06a" stroke="#6d4339" stroke-width="2"><circle cx="410" cy="187" r="6"/><circle cx="676" cy="187" r="6"/></g>
+  <g clip-path="url(#matte)"><rect x="729" y="80" width="304" height="216" fill="#303b45"/><path d="M729 80h159l-35 216H729z" fill="#bb6952"/><path d="M729 260l78-57 48 20 47-25 131 46v52H729z" fill="#2d2525"/><path d="M881 81l-34 215" stroke="#e6a65f" stroke-width="5"/><path d="M791 226v-32a19 19 0 0 1 38 0v32z" fill="#4d3735"/></g>
+</svg>
