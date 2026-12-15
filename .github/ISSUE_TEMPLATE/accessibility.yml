@@ -1,0 +1,27 @@
+name: Accessibility report
+description: Report focus, touch, range, keyboard, contrast or motion barriers
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional values and do not share private information or assets.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: "Name the component, browser, input and assistive technology."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened
+      description: "List exact steps and any motion, color, or zoom settings."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected outcome
+      description: "What value or action was inaccessible?"
+    validations:
+      required: true
