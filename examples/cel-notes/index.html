@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinderfolio · Cel notes</title>
+<style>
+:root { color-scheme: dark; background:#2c211c; color:#ffe1ac; font:1rem/1.6 system-ui,sans-serif; }
+body { max-width:62rem; margin:0 auto; padding:1.2rem; }
+a { color:#ffba88; }
+.rack { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); }
+.note { background:#412e24; border:1px solid #bf8659; padding:1rem; border-radius:.4rem; }
+button { min-height:2.75rem; font:inherit; }
+button:focus-visible { outline:3px solid #ffe0a2; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="../../index.html">Cinderfolio gallery</a> · <a href="../../docs/API.md">Component API</a></p>
+<h1>Cel notes</h1>
+<p>Try one film adjustment or matte wipe, then reset the scene. This example mirrors the accepted values and distinguishes a native user change from silent property assignment.</p>
+<section class="rack" aria-label="Two controls for the cel study">
+  <cinder-registration></cinder-registration>
+  <cinder-matte-wipe></cinder-matte-wipe>
+</section>
+<section class="note" aria-label="Host application readout">
+  <h2>Current values</h2>
+  <p id="values">Film offset: 9; matte: 30%.</p>
+  <p id="latest" role="status">No native edits yet.</p>
+  <button type="button" id="reset">Reset study values</button>
+</section>
+</main>
+<script type="module">
+import '../../registration/registration.js';
+import '../../matte-wipe/matte-wipe.js';
+const film=document.querySelector('cinder-registration');
+const matte=document.querySelector('cinder-matte-wipe');
+const state=document.querySelector('#values');
+const latest=document.querySelector('#latest');
+const render=()=>{
+  state.textContent='Film offset: '+film.value+'; matte: '+matte.value+'%.';
+};
+document.querySelector('.rack').addEventListener('cinder-change', ({target,detail})=>{
+  if(target!==film&&target!==matte)return;
+  render();
+  latest.textContent=(target===film?'Film offset':'Matte')+' changed to '+detail.value+'.';
+});
+document.querySelector('#reset').addEventListener('click', ()=>{
+  film.value=0;
+  matte.value=30;
+  render();
+  latest.textContent='Study reset without a native edit.';
+});
+render();
+</script>
+</body>
+</html>
