@@ -1,7 +1,7 @@
-# Security reporting
+# Security policy
 
-Cinderfolio ships static demos and browser modules with no runtime dependencies. Build and CI tooling are separate from the distributed code.
+Use [private GitHub vulnerability reporting](https://github.com/brajesh31-dev/cinderfolio-ui/security/advisories/new) if available. Otherwise use an explicitly listed private maintainer contact and do not publish sensitive details in Issues. Revoke or rotate exposed credentials promptly.
 
-Use [GitHub private vulnerability reporting](https://github.com/brajesh31-dev/cinderfolio-ui/security/advisories/new) when enabled. If unavailable, use a private contact method provided by the maintainer on their GitHub profile; do not post sensitive details in a public issue. Provide the affected version or commit, the component and route, and a concise description of the impact. Redact tokens and other people's data.
+Include affected path, version or source commit, browser/registry channel, impact, and a minimal, redacted description. Assume hosts can observe component events; the Shadow DOM is not a trust boundary. The package does not require network or runtime libraries, but a host application still has its own permissions and state responsibilities.
 
-The latest stable GitHub release is the supported release. Check the release assets and package origin before integrating a download. Use separate verified release and package evidence rather than assuming a green Pages deployment proves that packages are published.
+Verify CodeQL, dependency findings, redacted history scanning, and the malware scan on tracked source. The GitHub native Dependabot, code, secret and malware views are distinct from repository Actions. Keep permissions minimal and only use authorized package credentials. Never disclose raw secret values to demonstrate recovery. See [Dependency policy](docs/DEPENDENCY_POLICY.md) and [Release](docs/RELEASING.md).
