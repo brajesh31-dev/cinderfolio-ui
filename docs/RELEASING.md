@@ -8,3 +8,8 @@
 6. Record the exact SHA, release link, Actions links, and completed channels in the release notes. npmjs.com is not managed by these workflows.
 
 The gallery and packages need separate verification. A successful deploy means the browser demo is available; it does not show that an npm client can install a release.
+
+
+## Existing stable artifact and maintenance boundary
+
+The published v1.0.0 release has six tarballs plus one source ZIP and `SHA256SUMS`. Verify downloaded bytes without regenerating or replacing that tag. An ordinary docs/Pages update must not publish a new version, change a package's integrity, or dispatch public npm publication. An authorized future release needs CI/Pages, CodeQL, redacted secret and tracked-content malware checks on the same candidate. Inspect native alert state and preserve unique branch work before requiring main only.
