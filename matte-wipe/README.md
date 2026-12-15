@@ -1,7 +1,22 @@
 # Matte Wipe
 
-Compare warm and cool grades of the same observatory print. The slider moves a matte edge across the composition without moving the image. At either endpoint the edge disappears, leaving one uninterrupted exposure.
+A movable seam between cool and warm grades of one observatory drawing.
 
-Use `<cinder-matte-wipe></cinder-matte-wipe>` after importing `matte-wipe.js`. The `.value` property is an integer from `0` (all cool) through `100` (all warm), initially `30`. User input dispatches a bubbling, composed `cinder-change` event. The percentage is in `event.detail.value`. See the [API reference](../docs/API.md) for other integration details.
+## Try it
 
-The native range supports touch, pointer, arrows, Home, and End. It announces the warm percentage without requiring users to distinguish the color grades. The slider updates immediately with reduced motion, without the moving edge highlight.
+[Open the standalone control](https://brajesh31-dev.github.io/cinderfolio-ui/matte-wipe/)
+
+Move the range from 0 to 100, default 30. At either endpoint the seam is deliberately hidden. For screen readers use the value rather than reading artwork colors.
+
+## Integrate
+
+Place the module beside your HTML and serve it over HTTP:
+
+~~~html
+<script type="module" src="./matte-wipe.js"></script>
+<cinder-matte-wipe></cinder-matte-wipe>
+~~~
+
+For a bundler choose the leaf package `@brajesh31-dev/cinderfolio-ui-matte-wipe@1.0.0` through the scoped GitHub Packages registry, or use the umbrella's `/matte-wipe` subpath. See [install and integration](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/INTEGRATION.md) for authentication and verified archives.
+
+Assigning `value` is silent and clamps the numeric state. Native actions emit a bubbling, composed `cinder-change` event with `detail.value`; do not sample the canvas for application state. See [API](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/API.md) and [Accessibility](https://github.com/brajesh31-dev/cinderfolio-ui/blob/main/docs/ACCESSIBILITY.md). Original art and code by Brajesh Kumar; retain the [MIT license](LICENSE).
